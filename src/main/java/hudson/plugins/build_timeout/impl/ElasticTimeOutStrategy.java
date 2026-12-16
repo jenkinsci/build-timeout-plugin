@@ -99,7 +99,7 @@ public class ElasticTimeOutStrategy extends BuildTimeOutStrategy {
     private double averageDuration(@NonNull AbstractBuild<?, ?> build, @NonNull BuildListener listener)
             throws InterruptedException, MacroEvaluationException, IOException {
         int nonFailingBuilds = 0;
-        int durationSum = 0;
+        long durationSum = 0;
         int numberOfBuilds = Integer.parseInt(expandAll(build, listener, getNumberOfBuilds()));
 
         while(build != null && build.getPreviousBuild() != null && nonFailingBuilds < numberOfBuilds) {

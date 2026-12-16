@@ -85,6 +85,20 @@ class ElasticTimeOutStrategyTest {
 
     }
 
+    @Test
+    void averageOfLongBuildsDoesNotOverflow() throws Exception {
+        BuildTimeOutStrategy strategy = new ElasticTimeOutStrategy(200, 60, 10);
+
+        // Ten builds of three days add up to more milliseconds than an int can hold.
+        long threeDays = 3 * 24 * 60 * MINUTES;
+        Build previous = null;
+        for (int i = 0; i < 10; i++) {
+            previous = new Build(threeDays, SUCCESS, previous);
+        }
+
+        assertEquals(2 * threeDays, strategy.getTimeOut(new Build(previous), null), "Timeout should be 200% of three days");
+    }
+
     private class Build extends FreeStyleBuild {
         Build previous;
         long duration;
