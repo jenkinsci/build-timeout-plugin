@@ -33,6 +33,9 @@ import hudson.model.StringParameterDefinition;
 import hudson.model.StringParameterValue;
 import hudson.plugins.build_timeout.BuildTimeoutWrapper;
 import hudson.plugins.build_timeout.operations.AbortOperation;
+import hudson.util.FormValidation;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.text.SimpleDateFormat;
 import java.util.Arrays;
@@ -80,6 +83,16 @@ class DeadlineTimeOutStrategyTest {
 
         // Deadline defined as a past time outside tolerance period, so effective deadline will be tomorrow. Job should be executed normally.
         testWithParam(-TOLERANCE_PERIOD_IN_MINUTES * 60 * 2, Result.SUCCESS, j);
+    }
+
+
+    @Test
+    void deadlineTimeValidation() {
+        DeadlineTimeOutStrategy.DescriptorImpl descriptor = new DeadlineTimeOutStrategy.DescriptorImpl();
+        assertEquals(FormValidation.Kind.OK, descriptor.doCheckDeadlineTime("23:59").kind);
+        assertEquals(FormValidation.Kind.OK, descriptor.doCheckDeadlineTime("00:00").kind);
+        assertEquals(FormValidation.Kind.ERROR, descriptor.doCheckDeadlineTime("24:00").kind);
+        assertEquals(FormValidation.Kind.ERROR, descriptor.doCheckDeadlineTime("29:59").kind);
     }
 
     @SuppressWarnings("deprecation")
