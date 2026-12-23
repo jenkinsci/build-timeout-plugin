@@ -29,7 +29,7 @@ public class DeadlineTimeOutStrategy extends BuildTimeOutStrategy {
 
     public static final int MINIMUM_DEADLINE_TOLERANCE_IN_MINUTES = 1;
 
-    protected static final String DEADLINE_REGEXP = "[0-2]?[0-9]:[0-5][0-9](:[0-5][0-9])?";
+    protected static final String DEADLINE_REGEXP = "([01]?[0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9])?";
 
     protected static final String TIME_LONG_FORMAT_PATTERN = "H:mm:ss";
     protected static final String TIME_SHORT_FORMAT_PATTERN = "H:mm";
