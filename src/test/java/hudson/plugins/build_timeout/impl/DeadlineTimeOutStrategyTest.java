@@ -85,13 +85,16 @@ class DeadlineTimeOutStrategyTest {
         testWithParam(-TOLERANCE_PERIOD_IN_MINUTES * 60 * 2, Result.SUCCESS, j);
     }
 
-
     @Test
     void deadlineTimeValidation() {
         DeadlineTimeOutStrategy.DescriptorImpl descriptor = new DeadlineTimeOutStrategy.DescriptorImpl();
         assertEquals(FormValidation.Kind.OK, descriptor.doCheckDeadlineTime("23:59").kind);
         assertEquals(FormValidation.Kind.OK, descriptor.doCheckDeadlineTime("00:00").kind);
+        assertEquals(FormValidation.Kind.OK, descriptor.doCheckDeadlineTime("0:00").kind);
+        assertEquals(FormValidation.Kind.OK, descriptor.doCheckDeadlineTime("7:05").kind);
+        assertEquals(FormValidation.Kind.OK, descriptor.doCheckDeadlineTime("23:59:59").kind);
         assertEquals(FormValidation.Kind.ERROR, descriptor.doCheckDeadlineTime("24:00").kind);
+        assertEquals(FormValidation.Kind.ERROR, descriptor.doCheckDeadlineTime("24:00:00").kind);
         assertEquals(FormValidation.Kind.ERROR, descriptor.doCheckDeadlineTime("29:59").kind);
     }
 
