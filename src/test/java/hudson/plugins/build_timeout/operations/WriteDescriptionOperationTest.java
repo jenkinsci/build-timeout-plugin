@@ -112,4 +112,25 @@ class WriteDescriptionOperationTest {
 
         assertEquals(EXPECTED, b.getDescription());
     }
+
+    @Test
+    void setDescriptionWithApostrophe(JenkinsRule j) throws Exception {
+        final String DESCRIPTION = "Build didn't finish within {0} minutes.";
+        final String EXPECTED = "Build didn't finish within 0 minutes.";
+
+        FreeStyleProject p = j.createFreeStyleProject();
+        p.getBuildWrappersList().add(new BuildTimeoutWrapper(
+                new QuickBuildTimeOutStrategy(5000),
+                Arrays.asList(
+                        new WriteDescriptionOperation(DESCRIPTION),
+                        new AbortOperation()
+                )
+        ));
+        p.getBuildersList().add(new SleepBuilder(10000));
+
+        FreeStyleBuild b = p.scheduleBuild2(0).get();
+        j.assertBuildStatus(Result.ABORTED, b);
+
+        assertEquals(EXPECTED, b.getDescription());
+    }
 }
