@@ -1,6 +1,9 @@
 package hudson.plugins.build_timeout.global;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import hudson.Extension;
+import hudson.matrix.MatrixConfiguration;
+import hudson.matrix.MatrixProject;
 import hudson.model.AbstractBuild;
 import hudson.model.AbstractProject;
 import hudson.model.BuildListener;
@@ -89,26 +92,48 @@ public class GlobalTimeOutConfiguration extends GlobalConfiguration implements T
     @Override
     public Optional<Duration> timeOutFor(AbstractBuild<?,?> build, BuildListener listener) {
         try {
-            List<Builder> builders = ((Project<?, ?>) build.getProject()).getBuilders();
-            Optional<Builder> timeoutBuildStep = builders.stream().filter(builder -> builder instanceof BuildStepWithTimeout).findAny();
+            Optional<Builder> timeoutBuildStep = getBuilders(build).stream()
+                    .filter(builder -> builder instanceof BuildStepWithTimeout)
+                    .findAny();
 
             if (strategy == null || (timeoutBuildStep.isPresent() && getOverwriteable())) {
                 return Optional.empty();
             }
             return Optional.of(Duration.ofMillis(strategy.getTimeOut(build, listener)));
-        } catch (ClassCastException e) {
-//            log.log(WARNING, e, () -> String.format("%s cannot allow individual jobs to overwrite timeout due to ClassCastException", build.getExternalizableId()));
-            if (strategy == null) {
-                return Optional.empty();
-            }
-            try {
-                return Optional.of(Duration.ofMillis(strategy.getTimeOut(build, listener)));
-            } catch (InterruptedException | MacroEvaluationException | IOException ex) {
-                log.log(WARNING, ex, () -> String.format("%s failed to determine time out", build.getExternalizableId()));
-                return Optional.empty();
-            }
         } catch (InterruptedException | MacroEvaluationException | IOException e) {
             log.log(WARNING, e, () -> String.format("%s failed to determine time out", build.getExternalizableId()));
+            return Optional.empty();
+        }
+    }
+
+    private static List<Builder> getBuilders(AbstractBuild<?, ?> build) {
+        AbstractProject<?, ?> project = build.getProject();
+        try {
+            Optional<List<Builder>> matrixBuilders = MatrixSupport.getBuilders(project);
+            if (matrixBuilders.isPresent()) {
+                return matrixBuilders.get();
+            }
+        } catch (LinkageError ignored) {
+            // matrix-project plugin is an optional dependency
+        }
+        if (project instanceof Project<?, ?> p) {
+            return p.getBuilders();
+        }
+        return Collections.emptyList();
+    }
+
+    private static final class MatrixSupport {
+        @SuppressFBWarnings(
+                value = "RCN_REDUNDANT_NULLCHECK_OF_NONNULL_VALUE",
+                justification = "MatrixConfiguration#getParent may be null in mocked or partially initialized builds")
+        private static Optional<List<Builder>> getBuilders(AbstractProject<?, ?> project) {
+            if (project instanceof MatrixProject matrixProject) {
+                return Optional.of(matrixProject.getBuilders());
+            }
+            if (project instanceof MatrixConfiguration matrixConfiguration) {
+                MatrixProject parent = matrixConfiguration.getParent();
+                return Optional.of(parent != null ? parent.getBuilders() : Collections.emptyList());
+            }
             return Optional.empty();
         }
     }
