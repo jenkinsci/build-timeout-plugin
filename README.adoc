@@ -30,6 +30,18 @@ To do this, click `Configure` in the job view and in the build environment secti
 
 image::doc/build-environment.png[]
 
+==== Time-out variable
+
+The optional `Time-out variable` field names an environment variable that build steps can read.
+The plugin sets it to the timeout calculated by the selected strategy, in milliseconds.
+Leaving this field blank still enforces the timeout.
+
+For example, select `Absolute`, enter `60` in `Timeout minutes`, and enter `BUILD_TIMEOUT` in `Time-out variable`.
+An `Execute shell` build step that runs `echo "$BUILD_TIMEOUT"` prints `3600000`.
+Always fill in `Timeout minutes` for the `Absolute` strategy, even when you specify a variable name.
+
+==== Interrupting a build
+
 Because Java only allows threads to be interrupted at a set of fixed locations, depending on how a build hangs, the abort operation might not take effect. For example,
 
 * if Jenkins is waiting for child processes to complete, it can abort right away.
