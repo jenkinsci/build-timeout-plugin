@@ -28,7 +28,6 @@ import static java.util.concurrent.TimeUnit.MILLISECONDS;
 import static java.util.concurrent.TimeUnit.MINUTES;
 
 import java.io.IOException;
-import java.text.MessageFormat;
 
 import org.kohsuke.stapler.DataBoundConstructor;
 
@@ -68,7 +67,7 @@ public class WriteDescriptionOperation extends BuildTimeOutOperation {
             e.printStackTrace(listener.getLogger());
         }
 
-        msg = MessageFormat.format(msg, effectiveTimeoutMinutes);
+        msg = msg.replace("{0}", Long.toString(effectiveTimeoutMinutes));
         
         try {
             build.setDescription(msg);
